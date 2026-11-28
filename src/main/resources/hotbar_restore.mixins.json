@@ -1,9 +1,11 @@
 {
   "required": true,
   "minVersion": "0.8",
-  "package": "com.adixu.hotbarrestore",
+  "package": "com.adixu.hotbarrestore.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": [],
+  "client": [
+    "ClientPlayNetworkHandlerMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }
