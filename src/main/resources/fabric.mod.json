@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "hotbar_restore",
+  "version": "\${version}",
+  "name": "Hotbar Restore",
+  "description": "Automatically restores the player's previous hotbar order after four or more confirmed hotbar swaps within one second.",
+  "authors": [
+    "Adixu_YT"
+  ],
+  "contact": {
+    "sources": "https://github.com/aadixuyt-rgb/anty"
+  },
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "pl.adixuyt.hotbarrestore.HotbarRestoreClient"
+    ]
+  },
+  "mixins": [
+    "hotbar_restore.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
