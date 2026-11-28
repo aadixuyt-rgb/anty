@@ -240,6 +240,16 @@ public final class HotbarRestoreClient implements ClientModInitializer {
         if (instance != null) instance.onServerSlotUpdate(syncId, revision, slot);
     }
 
+    // Also observe direct client-side PlayerInventory mutations. Some server events
+    // update the local inventory through this path rather than a normal slot packet.
+    public static void onLocalInventoryStackUpdate(int inventorySlot) {
+        if (instance == null || inventorySlot < 0 || inventorySlot >= SIZE) return;
+        MinecraftClient client = MinecraftClient.getInstance();
+        PlayerEntity player = client.player;
+        if (player == null || player.currentScreenHandler != player.playerScreenHandler) return;
+        instance.onServerSlotUpdate(player.playerScreenHandler.syncId, -1, SLOT_BASE + inventorySlot);
+    }
+
     private void abortRestore(PlayerEntity player) {
         restorePlan.clear();
         events.clear();
