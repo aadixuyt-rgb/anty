@@ -8,6 +8,7 @@ import net.minecraft.network.packet.s2c.play.InventoryS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScreenHandlerSlotUpdateS2CPacket;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.SlotActionType;
+import pl.adixuyt.hotbarrestore.mixin.ScreenHandlerAccessor;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -77,7 +78,7 @@ public final class HotbarRestoreController {
         }
 
         ScreenHandler handler = player.currentScreenHandler;
-        if (handler == null) {
+        if (handler == null || getSyncId(handler) != syncId) {
             clearDetection();
             return;
         }
@@ -200,7 +201,7 @@ public final class HotbarRestoreController {
         if (trackedHandler != null &&
                 (client.player.currentScreenHandler != trackedHandler ||
                         client.getNetworkHandler() != trackedConnection ||
-                        trackedSyncId != syncId)) {
+                        getSyncId(trackedHandler) != trackedSyncId)) {
             clearDetection();
             return;
         }
@@ -248,7 +249,7 @@ public final class HotbarRestoreController {
 
         int syncId = packet.getSyncId();
         ScreenHandler handler = player.currentScreenHandler;
-        if (handler == null || handler.syncId != syncId) {
+        if (handler == null || getSyncId(handler) != syncId) {
             return;
         }
 
@@ -311,6 +312,7 @@ public final class HotbarRestoreController {
         }
 
         if (player.currentScreenHandler != event.handler ||
+                getSyncId(event.handler) != event.syncId ||
                 client.getNetworkHandler() != event.connection ||
                 !event.handler.getCursorStack().isEmpty()) {
             clearDetection();
@@ -542,6 +544,7 @@ public final class HotbarRestoreController {
         return state != null &&
                 player == client.player &&
                 player.currentScreenHandler == state.handler &&
+                getSyncId(state.handler) == state.syncId &&
                 client.getNetworkHandler() == state.connection &&
                 client.interactionManager != null;
     }
@@ -605,6 +608,10 @@ public final class HotbarRestoreController {
             }
         }
         return true;
+    }
+
+    private static int getSyncId(ScreenHandler handler) {
+        return ((ScreenHandlerAccessor) handler).hotbarrestore$getSyncId();
     }
 
     private static int getHotbarIndex(ScreenHandler handler, PlayerEntity player, int menuSlotId) {
