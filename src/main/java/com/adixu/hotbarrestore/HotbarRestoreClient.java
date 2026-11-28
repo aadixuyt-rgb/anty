@@ -66,23 +66,14 @@ public final class HotbarRestoreClient implements ClientModInitializer {
             events.removeFirst();
         }
 
-        if (!same(previous, now)) {
-            if (permutation(previous, now)) {
-                int swaps = minSwaps(previous, now);
-                if (swaps > 0) {
-                    if (events.isEmpty()) baseline = copy(previous);
-                    events.addLast(new Event(time, swaps));
-                }
-            } else {
-                // Transfers, stack changes and non-permutations are never undone.
-                events.clear();
-                baseline = copy(now);
-            }
-
+        // Slot packets are observed individually in onServerSlotUpdatePacket.
+        // Tick polling is used only to rebase after a non-permutation change
+        // (for example, moving an item between inventory and hotbar).
+        if (!same(previous, now) && !permutation(previous, now)) {
             previous = copy(now);
-            int total = events.stream().mapToInt(e -> e.swaps).sum();
-            if (total >= REQUIRED_SWAPS) beginRestore(client, copy(baseline), now);
-        } else if (events.isEmpty()) {
+            baseline = copy(now);
+            events.clear();
+        } else if (events.isEmpty() && same(previous, now)) {
             baseline = copy(now);
         }
     }
@@ -196,17 +187,52 @@ public final class HotbarRestoreClient implements ClientModInitializer {
     }
 
     private void onServerSlotUpdate(int syncId, int revision, int slot) {
-        if (!restoring || !awaitingAck || syncId != activeSyncId) return;
-        if (slot != pendingTargetSlot && slot != pendingSourceSlot) return;
+        MinecraftClient client = MinecraftClient.getInstance();
+        PlayerEntity player = client.player;
+        if (player == null || player.currentScreenHandler != player.playerScreenHandler
+                || syncId != player.playerScreenHandler.syncId) return;
 
-        if (pendingRevision != revision) {
-            pendingRevision = revision;
-            acknowledgedSlots.clear();
+        if (restoring) {
+            if (!awaitingAck || syncId != activeSyncId) return;
+            if (slot != pendingTargetSlot && slot != pendingSourceSlot) return;
+
+            if (pendingRevision != revision) {
+                pendingRevision = revision;
+                acknowledgedSlots.clear();
+            }
+            acknowledgedSlots.add(slot);
+            if (acknowledgedSlots.contains(pendingTargetSlot)
+                    && acknowledgedSlots.contains(pendingSourceSlot)) {
+                ackReceived = true;
+            }
+            return;
         }
-        acknowledgedSlots.add(slot);
-        if (acknowledgedSlots.contains(pendingTargetSlot)
-                && acknowledgedSlots.contains(pendingSourceSlot)) {
-            ackReceived = true;
+
+        // Observe every server slot packet, not just one snapshot per game tick.
+        // A SWAP may arrive as two slot updates; wait until the hotbar becomes
+        // a complete permutation of its last stable state before counting it.
+        if (slot < SLOT_BASE || slot >= SLOT_BASE + SIZE) return;
+        List<ItemStack> now = snapshot(player);
+        if (previous.isEmpty()) {
+            previous = copy(now);
+            baseline = copy(now);
+            return;
+        }
+        if (same(previous, now) || !permutation(previous, now)) return;
+
+        int swaps = minSwaps(previous, now);
+        if (swaps <= 0) return;
+        long time = System.nanoTime();
+        while (!events.isEmpty() && time - events.peekFirst().time > WINDOW_NANOS) {
+            events.removeFirst();
+        }
+        if (events.isEmpty()) baseline = copy(previous);
+        events.addLast(new Event(time, swaps));
+        previous = copy(now);
+
+        int total = events.stream().mapToInt(e -> e.swaps).sum();
+        if (total >= REQUIRED_SWAPS) {
+            beginRestore(client, copy(baseline), now);
         }
     }
 
