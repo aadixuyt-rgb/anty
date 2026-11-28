@@ -11,6 +11,10 @@ base {
 }
 
 repositories {
+    // Google-hosted Maven Central mirror avoids transient Maven Central HTTP 429 responses.
+    maven {
+        url = "https://maven-central.storage-download.googleapis.com/maven2/"
+    }
     mavenCentral()
 }
 
