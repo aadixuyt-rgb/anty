@@ -3,9 +3,7 @@
   "minVersion": "0.8",
   "package": "com.adixu.hotbarrestore",
   "compatibilityLevel": "JAVA_21",
-  "client": [
-    "HotbarClickMixin"
-  ],
+  "client": [],
   "injectors": {
     "defaultRequire": 1
   }
