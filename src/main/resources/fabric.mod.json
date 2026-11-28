@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "hotbar_restore",
+  "version": "${version}",
+  "name": "Hotbar Restore",
+  "description": "Detects rapid rearrangements within the hotbar and attempts to restore its previous layout.",
+  "authors": [
+    "Adixu_YT"
+  ],
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.adixu.hotbarrestore.HotbarRestoreClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "mixins": [
+    "hotbar_restore.mixins.json"
+  ]
+}
