@@ -77,7 +77,7 @@ public final class HotbarRestoreController {
         }
 
         ScreenHandler handler = player.currentScreenHandler;
-        if (handler == null || handler.syncId != syncId) {
+        if (handler == null) {
             clearDetection();
             return;
         }
@@ -143,7 +143,6 @@ public final class HotbarRestoreController {
                 player != context.player ||
                 player.currentScreenHandler != context.handler ||
                 client.getNetworkHandler() != context.connection ||
-                context.handler.syncId != context.syncId ||
                 !context.handler.getCursorStack().isEmpty()) {
             clearDetection();
             return;
@@ -201,7 +200,7 @@ public final class HotbarRestoreController {
         if (trackedHandler != null &&
                 (client.player.currentScreenHandler != trackedHandler ||
                         client.getNetworkHandler() != trackedConnection ||
-                        trackedHandler.syncId != trackedSyncId)) {
+                        trackedSyncId != syncId)) {
             clearDetection();
             return;
         }
@@ -313,7 +312,6 @@ public final class HotbarRestoreController {
 
         if (player.currentScreenHandler != event.handler ||
                 client.getNetworkHandler() != event.connection ||
-                event.handler.syncId != event.syncId ||
                 !event.handler.getCursorStack().isEmpty()) {
             clearDetection();
             return;
@@ -545,7 +543,6 @@ public final class HotbarRestoreController {
                 player == client.player &&
                 player.currentScreenHandler == state.handler &&
                 client.getNetworkHandler() == state.connection &&
-                state.handler.syncId == state.syncId &&
                 client.interactionManager != null;
     }
 
