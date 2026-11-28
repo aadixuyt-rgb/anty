@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "pl.adixuyt.hotbarrestore.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "refmap": "hotbar_restore.refmap.json",
+  "client": [
+    "ClientPlayerInteractionManagerMixin",
+    "ClientPlayNetworkHandlerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
